@@ -14,6 +14,8 @@ export class ApiAuthError extends Error {
   }
 }
 
+const DEFAULT_PRODUCTION_API_URL = 'https://barcode-compare-backend.vercel.app';
+
 export function getApiBaseUrl(): string {
   const envUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
   if (envUrl) {
@@ -27,6 +29,11 @@ export function getApiBaseUrl(): string {
     if (host) {
       return `http://${host}:5000`;
     }
+  }
+
+  // Standalone release APKs should never fall back to emulator localhost
+  if (typeof __DEV__ !== 'undefined' && !__DEV__) {
+    return DEFAULT_PRODUCTION_API_URL;
   }
 
   if (Platform.OS === 'android') {
